@@ -1,0 +1,147 @@
+@import url("/tactil.css");
+*{box-sizing:border-box}body{margin:0;background:#f7f8fa;color:#001835;font:14px/1.5 Commissioner,Arial,sans-serif}h1,h2,h3,p{margin:0}h2{font-size:18px}a{color:inherit}button, input, select, textarea{font:inherit}button,.btn{display:inline-block;background:#001835;color:white;border:0;padding:8px 12px;border-radius:7px;cursor:pointer;text-decoration:none}button:disabled{opacity:.45;cursor:default}form{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px}input,textarea,select{max-width:100%;padding:7px;border:1px solid #d4d7e0;border-radius:6px}table{width:100%;border-collapse:collapse}td,th{padding:10px;text-align:left;border-bottom:1px solid #d4d7e0}th{background:#f4f3f7}.material-symbols-outlined{display:none}.card{background:white;border:1px solid #d4d7e0;border-radius:14px;padding:16px}.cols{display:grid;grid-template-columns:1fr 1.6fr;gap:16px}.pill{background:#d9f7f5;color:#003735;padding:4px 8px;border-radius:22px}nav a,footer a{padding:6px 9px;text-decoration:none}nav a[aria-current=page]{background:#001835;color:white;border-radius:6px}footer{display:flex;gap:8px;flex-wrap:wrap}li{margin-block:5px}.entry{display:block;padding:10px;border-bottom:1px solid #d4d7e0}pre{white-space:pre-wrap;overflow-wrap:anywhere}@media(max-width:680px){.cols{grid-template-columns:1fr}table{font-size:12px}td,th{padding:5px}}
+[class~="bg-info-container"]{background-color:#E0F2FE}
+[class~="bg-light-background"]{background-color:#F7F8FA}
+[class~="bg-light-error-container"]{background-color:#FFDAD6}
+[class~="bg-light-error-container/20"]{background-color:#FFDAD6}
+[class~="bg-light-primary"]{background-color:#001835}
+[class~="bg-light-primary-container"]{background-color:#0F2D52}
+[class~="bg-light-secondary-container"]{background-color:#D9F7F5}
+[class~="bg-light-surface-container"]{background-color:#EFEDF1}
+[class~="bg-light-surface-container-low"]{background-color:#F4F3F7}
+[class~="bg-light-surface-container-lowest"]{background-color:#FFFFFF}
+[class~="bg-success-container"]{background-color:#DCFCE7}
+[class~="bg-warning-container"]{background-color:#FEF3C7}
+[class~="border"]{border:1px solid}
+[class~="border-accent"]{border-color:#0E9F9A}
+[class~="border-b"]{border-bottom:1px solid}
+[class~="border-light-error/25"]{border-color:#BA1A1A}
+[class~="border-light-error/35"]{border-color:#BA1A1A}
+[class~="border-light-error/40"]{border-color:#BA1A1A}
+[class~="border-light-outline-variant"]{border-color:#D4D7E0}
+[class~="border-t"]{border-top:1px solid}
+[class~="flex"]{display:flex}
+[class~="flex-1"]{flex:1}
+[class~="flex-col"]{flex-direction:column}
+[class~="flex-wrap"]{flex-wrap:wrap}
+[class~="gap-0.5"]{gap:2.0px}
+[class~="gap-1"]{gap:4.0px}
+[class~="gap-1.5"]{gap:6.0px}
+[class~="gap-2"]{gap:8.0px}
+[class~="gap-2.5"]{gap:10.0px}
+[class~="gap-gutter-lg"]{gap:24px}
+[class~="gap-gutter-md"]{gap:16px}
+[class~="gap-gutter-sm"]{gap:8px}
+[class~="gap-gutter-xl"]{gap:32px}
+[class~="gap-gutter-xs"]{gap:4px}
+[class~="grid"]{display:grid}
+[class~="grid-cols-1"]{grid-template-columns:repeat(1,minmax(0,1fr))}
+[class~="grid-cols-2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+[class~="h-8"]{height:32.0px}
+[class~="h-9"]{height:36.0px}
+[class~="h-full"]{height:auto}
+[class~="hidden"]{display:none}
+[class~="inline-flex"]{display:inline-flex}
+[class~="items-center"]{align-items:center}
+[class~="items-start"]{align-items:flex-start}
+[class~="justify-between"]{justify-content:space-between}
+[class~="justify-center"]{justify-content:center}
+[class~="max-w-[1040px]"]{max-width:1040px}
+[class~="max-w-[1160px]"]{max-width:1160px}
+[class~="max-w-[1220px]"]{max-width:1220px}
+[class~="max-w-[390px]"]{max-width:390px}
+[class~="min-w-0"]{min-width:0}
+[class~="mt-1"]{margin-top:4.0px}
+[class~="mx-auto"]{margin-inline:auto}
+[class~="overflow-x-auto"]{overflow-x:auto}
+[class~="p-gutter-lg"]{padding:24px}
+[class~="p-gutter-md"]{padding:16px}
+[class~="p-gutter-xl"]{padding:32px}
+[class~="pt-gutter-md"]{padding-top:16px}
+[class~="pt-gutter-xs"]{padding-top:4px}
+[class~="px-2"]{padding-inline:8.0px}
+[class~="px-2.5"]{padding-inline:10.0px}
+[class~="px-3"]{padding-inline:12.0px}
+[class~="px-gutter-md"]{padding-inline:16px}
+[class~="px-gutter-xl"]{padding-inline:32px}
+[class~="py-0.5"]{padding-block:2.0px}
+[class~="py-1"]{padding-block:4.0px}
+[class~="py-1.5"]{padding-block:6.0px}
+[class~="py-2"]{padding-block:8.0px}
+[class~="py-2.5"]{padding-block:10.0px}
+[class~="py-3"]{padding-block:12.0px}
+[class~="py-gutter-lg"]{padding-block:24px}
+[class~="py-gutter-md"]{padding-block:16px}
+[class~="py-gutter-xl"]{padding-block:32px}
+[class~="rounded"]{border-radius:8px}
+[class~="rounded-full"]{border-radius:100px}
+[class~="rounded-lg"]{border-radius:16px}
+[class~="rounded-md"]{border-radius:10px}
+[class~="shrink-0"]{flex-shrink:0}
+[class~="text-accent"]{color:#0E9F9A}
+[class~="text-body-lg"]{font-size:16px;line-height:24px;font-weight:400}
+[class~="text-body-md"]{font-size:14px;line-height:21px;font-weight:400}
+[class~="text-body-sm"]{font-size:12px;line-height:18px;font-weight:400}
+[class~="text-display-md-mobile"]{font-size:28px;line-height:34px;font-weight:700}
+[class~="text-headline-lg"]{font-size:28px;line-height:36px;font-weight:700}
+[class~="text-headline-md"]{font-size:22px;line-height:28px;font-weight:600}
+[class~="text-info"]{color:#075985}
+[class~="text-label-lg"]{font-size:14px;line-height:20px;font-weight:600}
+[class~="text-label-md"]{font-size:12px;line-height:16px;font-weight:600}
+[class~="text-label-sm"]{font-size:12px;line-height:16px;font-weight:500}
+[class~="text-light-error"]{color:#BA1A1A}
+[class~="text-light-on-background"]{color:#1A1C1E}
+[class~="text-light-on-error-container"]{color:#93000A}
+[class~="text-light-on-primary"]{color:#FFFFFF}
+[class~="text-light-on-primary-container"]{color:#EBF1FF}
+[class~="text-light-on-secondary-container"]{color:#003735}
+[class~="text-light-on-surface"]{color:#1A1C1E}
+[class~="text-light-on-surface-variant"]{color:#43474E}
+[class~="text-light-primary"]{color:#001835}
+[class~="text-light-secondary"]{color:#006A66}
+[class~="text-mono-md"]{font-size:13px;line-height:18px;font-weight:500}
+[class~="text-mono-sm"]{font-size:12px;line-height:16px;font-weight:500}
+[class~="text-on-info-container"]{color:#0C4A6E}
+[class~="text-on-success-container"]{color:#14532D}
+[class~="text-on-warning-container"]{color:#78350F}
+[class~="text-success"]{color:#166534}
+[class~="text-title-lg"]{font-size:18px;line-height:24px;font-weight:600}
+[class~="text-title-md"]{font-size:16px;line-height:22px;font-weight:600}
+[class~="text-warning"]{color:#92400E}
+[class~="w-8"]{width:32.0px}
+[class~="w-9"]{width:36.0px}
+[class~="w-fit"]{width:fit-content}
+[class~="w-full"]{width:100%}
+@media(min-width:640px){[class~="sm:grid-cols-2"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:768px){[class~="md:grid-cols-2"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1024px){[class~="lg:border-b-0"]{border-bottom:0}}
+@media(min-width:1024px){[class~="lg:border-r"]{border-right:1px solid}}
+@media(min-width:1024px){[class~="lg:col-span-5"]{grid-column:span 5}}
+@media(min-width:1024px){[class~="lg:col-span-6"]{grid-column:span 6}}
+@media(min-width:1024px){[class~="lg:col-span-7"]{grid-column:span 7}}
+@media(min-width:1024px){[class~="lg:flex-row"]{flex-direction:row}}
+@media(min-width:1024px){[class~="lg:grid-cols-12"]{grid-template-columns:repeat(12,minmax(0,1fr))}}
+@media(min-width:1024px){[class~="lg:grid-cols-3"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1024px){[class~="lg:grid-cols-4"]{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1024px){[class~="lg:w-[272px]"]{width:272px}}
+[class~="border-light-outline-variant"]{border-color:#d4d7e0}body>div{min-height:100vh}main{min-width:0}body{overflow-wrap:anywhere}footer{margin-top:12px;border-top:1px solid #d4d7e0;padding-top:10px}div[type=button] form,div[type=button] button{margin:0;background:transparent;color:inherit}nav a:hover,footer a:hover{text-decoration:underline}th,td{vertical-align:top}table{background:white}.card h2,article h2{margin-bottom:8px}section[aria-label="Línea de tiempo del expediente"] li{padding:7px 0}div:has(>span.material-symbols-outlined:empty){min-width:26px;min-height:26px}form label{display:inline-flex;gap:5px;align-items:center}
+
+img[src="/marca/cauce-mark-white-1024.png"]{background:#1E3A5F;border-radius:4px;object-fit:contain;flex-shrink:0}
+
+.flex-1, .grid > *, .cols > * { min-width: 0; }
+.plan-actions { display: grid; gap: 8px; min-width: 0; }
+.plan-actions form { margin: 0; min-width: 0; }
+.plan-actions input { min-width: 0; width: 100%; }
+.plan-actions button, .plan-actions a {
+  display: block; width: 100%; padding: 8px 12px; border-radius: 7px;
+  color: white; background: #001835; text-align: center; text-decoration: none;
+}
+
+.marca-entrevista > div + div { margin-inline-start: 12px; }
+@media (max-width: 680px) {
+  body > div > aside:first-child { padding: 8px 12px; gap: 4px; }
+  body > div > aside:first-child > div:first-child { gap: 4px; }
+  body > div > aside:first-child > div:last-child { display: none; }
+  aside nav[aria-label="Navegación principal"] { flex-direction: row; flex-wrap: wrap; }
+  aside nav[aria-label="Navegación principal"] a { white-space: nowrap; flex: 0 0 auto; }
+}

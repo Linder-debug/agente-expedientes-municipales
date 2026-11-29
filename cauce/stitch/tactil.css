@@ -1,0 +1,30 @@
+.laboratorio button,
+.laboratorio select,
+.laboratorio textarea,
+.laboratorio input:not([type="hidden"]):not([type="checkbox"]),
+.laboratorio label,
+.laboratorio a,
+.accion-tactil button {
+  box-sizing: border-box;
+  min-height: 44px;
+}
+.laboratorio label, .laboratorio a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.laboratorio form { margin-block: 0.75rem; }
+@media (max-width: 680px) {
+  .laboratorio { overflow-wrap: anywhere; }
+  .laboratorio pre { white-space: pre-wrap; }
+  .laboratorio form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .laboratorio label { flex-wrap: wrap; }
+  .laboratorio input, .laboratorio textarea, .laboratorio select {
+    max-width: 100%;
+  }
+  .laboratorio a { margin-inline-end: 0.5rem; }
+}

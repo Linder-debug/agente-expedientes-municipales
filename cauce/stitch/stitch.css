@@ -1,3 +1,4 @@
+@import url("/tactil.css");
 *{box-sizing:border-box}body{margin:0;background:#f7f8fa;color:#001835;font:14px/1.5 Commissioner,Arial,sans-serif}h1,h2,h3,p{margin:0}h2{font-size:18px}a{color:inherit}button, input, select, textarea{font:inherit}button,.btn{display:inline-block;background:#001835;color:white;border:0;padding:8px 12px;border-radius:7px;cursor:pointer;text-decoration:none}button:disabled{opacity:.45;cursor:default}form{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px}input,textarea,select{max-width:100%;padding:7px;border:1px solid #d4d7e0;border-radius:6px}table{width:100%;border-collapse:collapse}td,th{padding:10px;text-align:left;border-bottom:1px solid #d4d7e0}th{background:#f4f3f7}.material-symbols-outlined{display:none}.card{background:white;border:1px solid #d4d7e0;border-radius:14px;padding:16px}.cols{display:grid;grid-template-columns:1fr 1.6fr;gap:16px}.pill{background:#d9f7f5;color:#003735;padding:4px 8px;border-radius:22px}nav a,footer a{padding:6px 9px;text-decoration:none}nav a[aria-current=page]{background:#001835;color:white;border-radius:6px}footer{display:flex;gap:8px;flex-wrap:wrap}li{margin-block:5px}.entry{display:block;padding:10px;border-bottom:1px solid #d4d7e0}pre{white-space:pre-wrap;overflow-wrap:anywhere}@media(max-width:680px){.cols{grid-template-columns:1fr}table{font-size:12px}td,th{padding:5px}}
 [class~="bg-info-container"]{background-color:#E0F2FE}
 [class~="bg-light-background"]{background-color:#F7F8FA}
@@ -141,6 +142,6 @@ img[src="/marca/cauce-mark-white-1024.png"]{background:#1E3A5F;border-radius:4px
   body > div > aside:first-child { padding: 8px 12px; gap: 4px; }
   body > div > aside:first-child > div:first-child { gap: 4px; }
   body > div > aside:first-child > div:last-child { display: none; }
-  aside nav[aria-label="Navegación principal"] { flex-direction: row; overflow-x: auto; }
-  aside nav[aria-label="Navegación principal"] a { white-space: nowrap; }
+  aside nav[aria-label="Navegación principal"] { flex-direction: row; flex-wrap: wrap; }
+  aside nav[aria-label="Navegación principal"] a { white-space: nowrap; flex: 0 0 auto; }
 }

@@ -29,7 +29,7 @@ Cauce es un agente que destraba expedientes municipales detenidos por una gesti�
 
 ## Arquitectura
 
-Cauce usa **Python estándar y SQLite**. La consola web muestra bandeja, expediente, mensajes, comprobación y vistas de Gestión Documentaria, Jefatura y ciudadanía. El **motor** controla reglas, autorizaciones, envíos, incorporación y cierre. El **índice de planos** se configura por corrida. El **onboarding del área** registra fuentes y permisos y ofrece una práctica inicial. El **lector** interpreta la observación y aporta citas para que el motor contraste el requisito con el índice. El registro receptor de Evaluación conserva su propia base SQLite.
+Cauce usa **Python estándar y SQLite**. La consola web muestra bandeja, expediente, mensajes, comprobación y vistas de Gestión Documentaria, Jefatura y ciudadanía. El **motor** controla reglas, autorizaciones, envíos, incorporación y cierre. El **índice de planos** se configura por corrida. La **configuración del área** es descriptiva: una entrevista de seis campos que se guarda, fuentes y precedencia explicativas, y una práctica inicial de tres comprobaciones contra el motor; no cambia reglas ni permisos. Un onboarding en que el agente entreviste al rol por sí mismo sigue en el plan. El **lector** interpreta la observación y aporta citas para que el motor contraste el requisito con el índice. El registro receptor de Evaluación conserva su propia base SQLite.
 
 | Modalidad | Qué se ejecuta |
 | --- | --- |

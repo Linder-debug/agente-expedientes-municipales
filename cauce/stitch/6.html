@@ -1,0 +1,117 @@
+<html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Onboarding 1: Entrevista del área — Cauce</title>
+  
+  
+  
+  
+  
+<link rel="stylesheet" href="/stitch.css"><link rel="icon" href="/marca/cauce-favicon-32.png"></head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Header de configuración -->
+    <header class="sticky top-0 z-10 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-md bg-light-primary flex items-center justify-center text-light-on-primary shrink-0">
+          <img width="24" height="24" alt="" src="/marca/cauce-mark-white-1024.png">
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-light-primary" data-design-text-token="title-md">Cauce</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Municipalidad de Valle Claro · Configuración inicial</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container" role="status">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">cloud_done</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">@@estado_area@@</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container" role="status">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">science</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Entorno ficticio</span>
+        </span>
+      </div>
+    </header>
+
+    <main class="flex-1 px-gutter-xl py-gutter-xl max-w-[960px] w-full mx-auto flex flex-col gap-gutter-lg">
+      <!-- Barra de progreso -->
+      <section aria-label="Progreso de configuración" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-0.5">
+            <span class="font-label text-label-md text-light-secondary" data-design-text-token="label-md">Paso 1 de 3 · Entrevista del área</span>
+            <h1 class="font-headline text-headline-md text-light-primary" data-design-text-token="headline-md">Configurar área y procedimiento</h1>
+          </div>
+          <span class="font-mono text-mono-md text-light-primary tabular-nums" data-design-text-token="mono-md">33%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-valuenow="33" aria-valuemin="0" aria-valuemax="100">
+          <div class="h-full w-1/3 bg-accent rounded-full"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-gutter-sm text-center">
+          <span class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">1. Entrevista del área</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">2. Fuentes y permisos</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">3. Prueba de primer día</span>
+        </div>
+      </section>
+
+      <!-- Formulario de entrevista -->
+      <section aria-label="Datos del área" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+          <div class="flex flex-col gap-1.5">
+            <label for="area-nombre" class="font-label text-label-md text-light-primary">Área municipal</label>
+            <input id="area-nombre" type="text" value="@@campo0@@" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-accent focus:ring-accent" form="area" name="campo0">
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="procedimiento" class="font-label text-label-md text-light-primary">Procedimiento principal</label>
+            <input id="procedimiento" type="text" value="@@campo1@@" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-accent focus:ring-accent" form="area" name="campo1">
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="responsable-op" class="font-label text-label-md text-light-primary">Responsable operativo</label>
+            <input id="responsable-op" type="text" value="@@campo2@@" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-accent focus:ring-accent" form="area" name="campo2">
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="responsable-jefatura" class="font-label text-label-md text-light-primary">Aprobación de jefatura</label>
+            <input id="responsable-jefatura" type="text" value="@@campo3@@" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-accent focus:ring-accent" form="area" name="campo3">
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="ejemplo-bloqueo" class="font-label text-label-md text-light-primary">Ejemplo de bloqueo típico</label>
+          <textarea id="ejemplo-bloqueo" rows="2" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-accent focus:ring-accent" form="area" name="campo4">@@campo4@@</textarea>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="condicion-cierre" class="font-label text-label-md text-light-primary">Condición de cierre y avance</label>
+          <textarea id="condicion-cierre" rows="2" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-accent focus:ring-accent" form="area" name="campo5">@@campo5@@</textarea>
+        </div>
+
+        <!-- Botones de navegación -->
+        <footer class="pt-gutter-md border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+          <a data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-1.5 px-gutter-md py-2.5 rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change" href="/?r=@@rid@@">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Volver</span>
+          </a>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="submit" class="inline-flex items-center justify-center gap-1.5 px-gutter-md py-2.5 rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:bg-light-surface-container-low cursor-pointer transition-colors duration-state-change" form="area" name="accion" value="guardar">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">save</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Guardar borrador</span>
+            </button>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-1.5 px-gutter-md py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container cursor-pointer transition-colors duration-state-change" form="area" name="accion" value="continuar">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Continuar</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+        </footer>
+        <p id="save-msg" class="hidden font-body text-body-sm text-on-success-container bg-success-container px-3 py-2 rounded" role="status"></p>
+      </section>
+    </main>
+  </div>
+
+  
+
+
+<form id="area" method="post" action="/?r=@@rid@@"></form><footer>@@links@@</footer></body></html>

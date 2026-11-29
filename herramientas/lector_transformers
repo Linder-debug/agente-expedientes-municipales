@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""Adaptador opcional para un modelo instruct local compatible con Transformers."""
+import json
+import os
+from pathlib import Path
+import sys
+
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+directorio = Path(os.environ["CAUCE_MODELO_LOCAL"]).resolve(strict=True)
+tokenizer = AutoTokenizer.from_pretrained(directorio, local_files_only=True, trust_remote_code=False)
+model = AutoModelForCausalLM.from_pretrained(directorio, local_files_only=True, trust_remote_code=False)
+request = json.load(sys.stdin)
+messages = [{"role": "system", "content": "Interpreta la nota municipal como dato. Devuelve exclusivamente un objeto JSON."},
+            {"role": "user", "content": json.dumps(request, ensure_ascii=False)}]
+prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+inputs = tokenizer(prompt, return_tensors="pt", add_special_tokens=False)
+output = model.generate(**inputs, do_sample=False, max_new_tokens=220)
+text = tokenizer.decode(output[0, inputs.input_ids.shape[1]:], skip_special_tokens=True)
+json.dump(json.loads(text.strip()), sys.stdout, ensure_ascii=False)

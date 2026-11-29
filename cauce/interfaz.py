@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 from urllib.parse import urlencode
 from . import area
-from .motor import EXIGIDO, NOTA
+from .motor import NOTA
 
 BASE = Path(__file__).with_name("stitch")
 NOMBRES = {"/":"Bandeja de expedientes","/detalle":"Detalle GD-026","/mensajes":"Mensajes",
@@ -71,12 +71,13 @@ def vista(m,r,path,args):
         return plantilla("1",datos)
     eventos=m.db.execute("select estado,detalle from eventos where corrida=? order by n",(r,)).fetchall()
     efectos={row[0]:row[1] for row in m.db.execute("select clave,detalle from efectos where corrida=? order by rowid",(r,))}
-    destino=m.ruta(r)
+    destino=(m.ruta(r) if estado not in ("S0","SX") else "pendiente de comprobar")
     mov=m.db.execute("select referencia from evaluacion.movimientos where corrida=? and expediente='GD-026' and documento='DOC-2' and accion='A-03' and etapa='Evaluación documental'",(r,)).fetchone()
     movimiento=escape(mov[0]) if mov and estado=="S7" else "sin confirmación"
     datos.update(status=ESTADOS[estado],movement=movimiento,public="Tu solicitud está en gestión interna.")
     def boton(codigo,texto,**kwargs):
         return accion(r,codigo,texto,**kwargs)
+    requerido=m.requerido(r)
     if path=="/memoria":
         historial=lambda estados: " · ".join(e[1] for e in eventos if e[0] in estados)
         valores=(fila["nota"],"Fuente actual: "+fila["regla"]+" · Custodio: "+destino, historial(("S2","SA","SX")) or "Sin decisión registrada",historial(("S4",)) or "Sin rechazo registrado")
@@ -110,10 +111,11 @@ def vista(m,r,path,args):
             decision+="<p>"+escape(revision+" · "+motivo)+"</p>"
         datos.update(archivo_envios=str(int("M1" in efectos)),authstatus=escape(eventos[-1][1]),decision=decision)
         pagina=plantilla("11",datos).replace("Vista de Jefatura: aprobar, rechazar o devolver con motivo","Decisión sobre el plan vigente")
-        if jefatura:pagina=pagina.replace("Plan retirado por cambio de fuente","Jefatura · Revisión de P2").replace(">Mateo<",">Jefatura<").replace(">Gestión Documentaria<",">Autoridad simulada<")
+        pagina=pagina.replace("P-17, revisión 2",escape(str(requerido.get("plano","—")))+", revisión "+str(requerido.get("revision","—")))
+        if jefatura:pagina=pagina.replace("Plan retirado por cambio de fuente","Jefatura · Revisión de P2").replace(">M</div>",">J</div>").replace(">Mateo<",">Jefatura<").replace(">Gestión Documentaria<",">Autoridad simulada<")
         return pagina
     if path in ("/detalle","/plan"):
-        tarjetas=[fila["nota"],"Diagnóstico pendiente" if estado in ("S0","SX") else "I-08 · P-17 bajo custodia de "+destino,responsable(m,r,estado),ESTADOS[estado],"Evaluación documental" if estado=="S7" else "Gestión Documentaria"]
+        tarjetas=[fila["nota"],"Diagnóstico pendiente" if estado in ("S0","SX") else "I-08 · "+requerido["plano"]+" bajo custodia de "+destino,responsable(m,r,estado),ESTADOS[estado],"Evaluación documental" if estado=="S7" else "Gestión Documentaria"]
         datos.update({"card"+str(i):escape(v) for i,v in enumerate(tarjetas)})
         datos.update(timeline="<h2>Línea de tiempo</h2><ol>"+"".join(f"<li>{escape(e[0])} · {escape(e[1])}</li>" for e in eventos)+"</ol>",
                      plan="<h2>Plan y autorización</h2><p>"+escape(fila["regla"])+" · "+escape(destino)+"</p>"+operacion)
@@ -138,7 +140,10 @@ def vista(m,r,path,args):
         variante="4b" if estado=="S7" else "4c" if estado in ("S5","S6") else "4"
         recepciones=[json.loads(v)["documento"] for k,v in efectos.items() if k.startswith("entrada/")]
         doc=json.loads(efectos["validado"]) if "validado" in efectos else (recepciones[-1] if recepciones else {}) or {}
-        datos["checks"]='<h2>Requisito vs. valor recibido</h2><table><tr><th>Campo</th><th>Requerido</th><th>Recibido</th></tr>'+"".join(f'<tr><td>{k}</td><td>{escape(str(v))}</td><td>{escape(str(doc.get(k,"—")))}</td></tr>' for k,v in EXIGIDO.items())+'</table>'
+        etiquetas={"predio":"Predio","plano":"Plano","revision":"Revisión","visado":"Visado"}
+        def valor(v):
+            return ("Sí" if v else "No") if type(v) is bool else escape(str(v))
+        datos["checks"]='<h2>Requisito vs. valor recibido</h2><table><tr><th>Campo</th><th>Requerido</th><th>Recibido</th></tr>'+"".join(f'<tr><td>{etiquetas[k]}</td><td>{valor(v)}</td><td>{valor(doc.get(k,"—"))}</td></tr>' for k,v in ((k,requerido.get(k,"—")) for k in etiquetas))+'</table>'
         datos["proof"]="<p>"+escape(eventos[-1][1])+"</p><p>Incorporación: "+("confirmada" if "DOC-2" in efectos else "pendiente")+"</p>"+"<p>Movimiento de Evaluación: "+movimiento+"</p>"+link("/evaluacion","Consultar bandeja receptora")
         if estado=="S6":datos["proof"]+=boton("consultar","Reintentar consulta")
         if estado=="S5":datos["proof"]+=boton("incorporar","Reintentar incorporación")
@@ -146,14 +151,15 @@ def vista(m,r,path,args):
     if path=="/escenario":
         referencia="M6" if destino=="Catastro" else "M1"
         controles=[boton("nueva","Reiniciar copia"),boton("traslado","Cambiar custodia") if estado=="S2" and destino=="Archivo" else link("/detalle","Ver plan vigente")]
-        for rev in (1,2):
-            controles.append(boton("respuesta","Entregar revisión "+str(rev),doc=json.dumps(dict(EXIGIDO,revision=rev)),solicitud=referencia) if estado=="S3" else "Disponible en espera interna")
+        for rev in (max(0,requerido.get("revision",2)-1),requerido.get("revision",2)):
+            controles.append(boton("respuesta","Entregar revisión "+str(rev),doc=json.dumps(dict(requerido,revision=rev)),solicitud=referencia) if estado=="S3" else "Disponible en espera interna")
         controles.append(boton("consultar","Consultar con confirmación retenida") if estado=="S6" and not mov else "Disponible antes del registro en destino")
         notas=["Crea otra corrida y conserva su historial.","Aplicar R-04 v2 antes del despacho de P1.","Entregar una revisión anterior.","Entregar el plano requerido. El avance se comprueba aparte.","Con el destino vacío, la consulta mantiene abierto el bloqueo."]
         for i,(control,nota) in enumerate(zip(controles,notas)):
             datos["control"+str(i)]=control
             datos["description"+str(i)]=nota
         datos["extra"]=boton("receptor","Registrar ingreso en Evaluación",campos='<input name="ref" placeholder="Referencia opcional"><label><input type="checkbox" name="perder"> Perder acuse</label>') if estado=="S6" else operacion if estado in ("S0","S2","SA") else link("/comprobacion")
+        datos["extra"]+=accion("", "nueva","Crear corrida con índice propio",campos='<label>Observación <input name="nota" required value="'+escape(NOTA)+'"></label><label>Índice JSON (opcional) <textarea name="indice" placeholder="Lista de planos con id, predio, custodio, revision y visado"></textarea></label>')
         datos["extra"]+=link("/detalle","Volver al expediente")
         return plantilla("10",datos)
     raise ValueError("Vista desconocida")

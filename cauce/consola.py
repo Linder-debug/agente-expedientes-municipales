@@ -6,10 +6,32 @@ from pathlib import Path
 import json
 import subprocess
 import os
+import re
 import uuid
 from . import area
 from .interfaz import BASE, NOMBRES, vista, controles_lector
-from .motor import Motor, NOTA, EXIGIDO
+from .motor import Motor, NOTA
+
+
+def direccion():
+    puerto=int(os.environ.get("PORT","8040"))
+    if not 1 <= puerto <= 65535:
+        raise ValueError("PORT debe estar entre 1 y 65535")
+    return os.environ.get("CAUCE_HOST","127.0.0.1"), puerto
+
+
+def origenes():
+    puerto=direccion()[1]
+    permitidos={f"http://localhost:{puerto}",f"http://127.0.0.1:{puerto}"}
+    configurados=os.environ.get("CAUCE_ORIGEN_PERMITIDO","").strip()
+    for valor in configurados.split(",") if configurados else ():
+        valor=valor.strip()
+        if not re.fullmatch(r"https?://(?:[A-Za-z0-9.-]+|\[[0-9a-fA-F:]+\])(?::[0-9]+)?",valor):
+            raise ValueError("Se requiere un origen HTTP(S) exacto, sin ruta ni comodín")
+        if urlsplit(valor).port == 0:
+            raise ValueError("Puerto de origen inválido")
+        permitidos.add(valor)
+    return permitidos
 
 
 def formulario(accion, titulo, campos=""):
@@ -80,7 +102,7 @@ class Consola(BaseHTTPRequestHandler):
         if estado=="S7" and motor.tiene(r,"M7-pendiente"):
             cuerpo += formulario("mensaje","Reintentar WhatsApp")
         if estado in ("S3","S5","S6","S7"):
-            cuerpo += formulario("respuesta","Entregar respuesta de "+motor.ruta(r),'<label>Canal <select name="canal"><option>correo</option><option>WhatsApp</option></select></label><label>Referencia <input name="solicitud" value="'+('M6' if motor.ruta(r)=='Catastro' else 'M1')+'"></label><label>Adjunto JSON (null para acuse) <textarea name="doc">'+json.dumps(EXIGIDO)+'</textarea></label><label><input type="checkbox" name="fallo">Fallar incorporación</label>')
+            cuerpo += formulario("respuesta","Entregar respuesta de "+motor.ruta(r),'<label>Canal <select name="canal"><option>correo</option><option>WhatsApp</option></select></label><label>Referencia <input name="solicitud" value="'+('M6' if motor.ruta(r)=='Catastro' else 'M1')+'"></label><label>Adjunto JSON (null para acuse) <textarea name="doc">'+escape(json.dumps(motor.requerido(r)))+'</textarea></label><label><input type="checkbox" name="fallo">Fallar incorporación</label>')
         if estado=="S6":
             cuerpo += '<p>Confirmación retenida hasta que Evaluación registre el ingreso.</p>'+formulario("receptor","Registrar en Evaluación",'<label>Referencia opcional <input name="ref"></label><label><input type="checkbox" name="perder">Perder acuse</label>')+formulario("consultar","Consultar registro receptor",'<label><input type="checkbox" name="fallo">Fallar entrega de WhatsApp</label>')
         cuerpo += "<h2>Memoria y línea de tiempo</h2>"+self.lista(motor.db.execute("select instante,estado,detalle from eventos where corrida=? order by n",(r,)))
@@ -93,7 +115,8 @@ class Consola(BaseHTTPRequestHandler):
         return "<ul>"+"".join("<li>"+escape(" · ".join(map(str,row)))+"</li>" for row in rows)+"</ul>"
 
     def do_POST(self):
-        if self.headers.get("Origin") not in (None,"http://127.0.0.1:8040","http://localhost:8040"):
+        origen=self.headers.get_all("Origin",[])
+        if origen and (len(origen)!=1 or origen[0] not in origenes()):
             return self.pagina("Origen inválido",403)
         f = dict((k,v[0]) for k,v in parse_qs(self.rfile.read(int(self.headers["Content-Length"])).decode()).items())
         r = parse_qs(urlsplit(self.path).query).get("r",[""])[0]
@@ -107,7 +130,12 @@ class Consola(BaseHTTPRequestHandler):
                 area.revisar(motor,r,a,f.get("motivo",""))
                 destino_pagina="/plan"
             elif a=="nueva":
-                r=motor.nueva(f.get("nota",NOTA))
+                indice = None
+                if f.get("indice","").strip():
+                    indice=json.loads(f["indice"])
+                    if indice is None:
+                        raise ValueError("El índice debe ser una lista.")
+                r=motor.nueva(f.get("nota",NOTA),indice)
             elif a=="api":
                 if not os.environ.get("CAUCE_GEMINI_KEY"):
                     raise ValueError("Lector por API sin configurar. Bloqueo abierto.")
@@ -162,4 +190,5 @@ class Consola(BaseHTTPRequestHandler):
 
 if __name__=="__main__":
     motor=Motor(Path("corridas"))
-    HTTPServer(("127.0.0.1",8040),Consola).serve_forever()
+    origenes()
+    HTTPServer(direccion(),Consola).serve_forever()

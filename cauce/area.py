@@ -84,10 +84,13 @@ def pantalla(m,r,path,datos,plantilla):
             datos["prueba"+str(i)]="Comprobado en práctica" if ok else "Revisar"
         return plantilla("8",datos)
     fila=m.estado(r) if r else None
-    custodio=m.ruta(r) if r else "Archivo"
+    custodio=", ".join(sorted({p["custodio"] for p in m.planos(r)})) if r else "Archivo"
     regla=fila["regla"] if r else "R-04 v1 §2"
-    rows=[("I-08",custodio,"Vigente","Ubicación","Localizar P-17","Consultable"),
-          (regla,"Gestión Documentaria","Vigente","1","Solicitar a "+custodio,"Requiere Jefatura" if custodio=="Catastro" else "Preautorizada"),
+    planos=m.planos(r) if r else []
+    referencias=", ".join(p["id"] for p in planos) if planos else "P-17, P-18"
+    autorizado="Preautorizada" if custodio=="Archivo" and regla=="R-04 v1 §2" else "Comprobar custodia y autorización"
+    rows=[("I-08",custodio,"Vigente","Ubicación","Localizar "+referencias,"Consultable"),
+          (regla,"Gestión Documentaria","Vigente","1","Solicitar a "+custodio,autorizado),
           ("A-03","Evaluación documental","Vigente","2","Registrar avance","Exige incorporación")]
     datos["fuentes"]="".join("<tr>"+"".join("<td>"+escape(x)+"</td>" for x in row)+"</tr>" for row in rows)
     return plantilla("7",datos)

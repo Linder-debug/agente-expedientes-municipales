@@ -1,4 +1,5 @@
 """Motor local de GD-026. Los efectos y sus evidencias sobreviven a la sesión."""
+from .indice import validar, contrastar, guiada
 import hashlib
 import json
 import sqlite3
@@ -13,12 +14,12 @@ EXIGIDO = {"predio": "VC-041", "plano": "P-17", "revision": 2, "visado": True}
 MENSAJE = "Elena, tu solicitud GD-026 pasó a Evaluación documental. Gestión Documentaria incorporó el plano. Por ahora no necesitas enviar nada."
 
 
-def interpretar(nota):
+def interpretar(nota, planos):
     """Programa local autorizado: JSON por stdin/stdout, sin API ni secreto."""
     programa = os.environ.get("CAUCE_LECTOR_LOCAL")
     if not programa:
         raise ValueError("Inferencia real pendiente: falta CAUCE_LECTOR_LOCAL.")
-    peticion = {"nota": nota, "indice": list(INDICE),
+    peticion = {"nota": nota, "indice": [p["id"] for p in planos], "planos": planos,
                 "instruccion": "Extrae solo el requisito pendiente. Respeta negaciones. Devuelve JSON con accion (incorporar, ninguna o incierta), candidatos (lista de planos), revision (entero o null), visado (booleano o null), citas (fragmentos literales de la nota). Incluye todos los candidatos compatibles si es ambigua."}
     salida = subprocess.run([programa], input=json.dumps(peticion), text=True,
                             capture_output=True, timeout=60, check=True)
@@ -42,6 +43,18 @@ class Motor:
             documento text, etapa text, referencia text, primary key(corrida,accion));
         """)
 
+        with self.db:
+            self.db.execute("begin immediate")
+            columnas = {c[1] for c in self.db.execute("pragma table_info(indice)")}
+            if "revision" not in columnas:
+                self.db.execute("alter table indice add column revision integer not null default 2")
+            if "visado" not in columnas:
+                self.db.execute("alter table indice add column visado integer not null default 1")
+
+    def planos(self, r):
+        filas = self.db.execute("select plano as id,predio,custodio,revision,visado from indice where corrida=? order by rowid",(r,))
+        return [dict(f,visado=bool(f["visado"])) for f in filas]
+
     def paso(self, r, estado, detalle):
         self.db.execute("update corridas set estado=? where id=?", (estado, r))
         self.db.execute("insert into eventos(corrida,estado,detalle) values(?,?,?)", (r, estado, detalle))
@@ -55,11 +68,14 @@ class Motor:
             raise ValueError("Corrida desconocida")
         return fila
 
-    def nueva(self, nota=NOTA):
+    def nueva(self, nota=NOTA, indice=None):
+        planos = indice if indice is not None else [
+            dict(id=c,predio=p,custodio="Archivo",revision=2,visado=True) for c,p in INDICE.items()]
+        validar(planos)
         r = uuid.uuid4().hex
         with self.db:
             self.db.execute("insert into corridas values(?, 'S0', ?, 'R-04 v1 §2', '')", (r, nota))
-            self.db.executemany("insert into indice values(?,?,?,?)", [(r, plano, predio, "Archivo") for plano,predio in INDICE.items()])
+            self.db.executemany("insert into indice(corrida,plano,predio,custodio,revision,visado) values(?,?,?,?,?,?)", [(r,p["id"],p["predio"].strip(),p["custodio"],p["revision"],p["visado"]) for p in planos])
             self.paso(r, "S0", "O-17 registrada en GD-026")
         return r
 
@@ -67,12 +83,14 @@ class Motor:
         fila = self.estado(r)
         if fila["estado"] != "S0":
             return
-        if modo == "guiado" and fila["nota"] == NOTA:
-            lectura = dict(accion="incorporar", candidatos=["P-17"], revision=2, visado=True, citas=[NOTA])
+        planos = self.planos(r)
+        if modo == "guiado":
+            lectura = guiada(fila["nota"],planos)
         elif modo == "inferencia":
-            lectura = interpretar(fila["nota"])
+            lectura = interpretar(fila["nota"], planos)
         else:
-            raise ValueError("La lectura guiada solo admite O-17 literal")
+            raise ValueError("Modo de lectura desconocido")
+        contrastar(lectura, planos, fila["nota"])
         with self.db:
             self.db.execute("begin immediate")
             if self.estado(r)["estado"] != "S0":
@@ -80,27 +98,52 @@ class Motor:
             self.db.execute("update corridas set lectura=? where id=?",
                             (json.dumps({"modo": modo, "resultado": lectura}, ensure_ascii=False), r))
             citas = lectura.get("citas")
-            valido = (lectura.get("accion") == "incorporar" and lectura.get("candidatos") == ["P-17"]
-                      and lectura.get("revision") == 2 and lectura.get("visado") is True
+            candidatos = lectura.get("candidatos")
+            elegido = next((p for p in planos if candidatos == [p["id"]]), None)
+            valido = (lectura.get("accion") == "incorporar" and elegido
+                      and type(lectura.get("revision")) is int and lectura["revision"] == elegido["revision"]
+                      and lectura.get("visado") is elegido["visado"]
                       and isinstance(citas, list) and citas and all(isinstance(c, str) and c.strip() and c in fila["nota"] for c in citas))
-            indice = self.db.execute("select predio,custodio from indice where corrida=? and plano=?", (r, EXIGIDO["plano"])).fetchone()
-            if not valido or not indice or tuple(indice) != (EXIGIDO["predio"], "Archivo"):
+            if not valido:
                 self.paso(r, "SX", "Revisión humana: requisito ausente, incierto o sin cita comprobable.")
                 return
-            self.paso(r, "S1", "O-17 + I-08: P-17 en Archivo, pendiente de incorporar.")
+            codigo, custodio = elegido["id"], elegido["custodio"]
+            self.paso(r, "S1", f"O-17 + I-08: {codigo} en {custodio}, pendiente de incorporar.")
+            if custodio == "Catastro":
+                self.paso(r, "SX", "Custodia inicial incompatible con la regla vigente R-04 v1.")
+                return
             self.paso(r, "S2", "P1: solicitar a Archivo bajo R-04 v1 §2")
             if not pausa:
-                self.enviar(r, "M1", "Archivo: remitan copia visada de P-17, revisión 2, VC-041 para GD-026.")
+                self.enviar(r, "M1", self.solicitud(r, "Archivo"))
 
     def tiene(self, r, clave):
         return self.db.execute("select detalle from efectos where corrida=? and clave=?", (r, clave)).fetchone()
 
+    def seleccionado(self,r):
+        lectura = self.estado(r)["lectura"]
+        if lectura:
+            resultado = json.loads(lectura)["resultado"]
+            for plano in self.planos(r):
+                if resultado["accion"]=="incorporar" and resultado["candidatos"]==[plano["id"]]:
+                    return plano
+        return None
+
+    def requerido(self,r):
+        p=self.seleccionado(r)
+        if not p:
+            return {}
+        return dict(predio=p["predio"],plano=p["id"],revision=p["revision"],visado=p["visado"])
+
+    def solicitud(self,r,destino):
+        p=self.requerido(r)
+        return f"{destino}: remitan copia de {p['plano']}, revisión {p['revision']}, predio {p['predio']}, visado {'sí' if p['visado'] else 'no'}, para GD-026."
+
     def ruta(self, r):
         regla = self.estado(r)["regla"]
-        fila = self.db.execute("select custodio from indice where corrida=? and plano='P-17'", (r,)).fetchone()
-        if fila and regla == "R-04 v1 §2" and fila[0] == "Archivo":
+        fila = self.seleccionado(r)
+        if fila and regla == "R-04 v1 §2" and fila["custodio"] == "Archivo":
             return "Archivo"
-        if fila and regla == "R-04 v2 §2" and fila[0] == "Catastro":
+        if fila and regla == "R-04 v2 §2" and fila["custodio"] == "Catastro":
             return "Catastro"
         raise ValueError("Conflicto entre I-08 y R-04: revisar antes de actuar")
 
@@ -117,7 +160,7 @@ class Motor:
             self.db.execute("begin immediate")
             if self.estado(r)["estado"] != "S2" or self.ruta(r) != "Archivo":
                 raise ValueError("El escenario requiere P1 preparado antes del envío")
-            self.db.execute("update indice set custodio='Catastro' where corrida=? and plano like 'P-%'", (r,))
+            self.db.execute("update indice set custodio='Catastro' where corrida=? and (plano like 'P-%' or plano=?)", (r,self.seleccionado(r)["id"]))
             self.db.execute("update corridas set regla='R-04 v2 §2' where id=?", (r,))
             self.paso(r, "S2", "I-08 y R-04 v2 §2 vigentes: serie P trasladada a Catastro")
 
@@ -134,7 +177,7 @@ class Motor:
             if (destino,plan) not in (("Archivo","P1"),("Catastro","P2")):
                 raise ValueError("Plan obsoleto")
             self.enviar(r, "M1" if plan=="P1" else "M6",
-                        f"{destino}: remitan copia visada de P-17 revisión 2 para VC-041, GD-026.")
+                        self.solicitud(r,destino))
 
     def decision(self, r, rol, accion, plan, motivo=""):
         with self.db:
@@ -143,13 +186,13 @@ class Motor:
                     or plan != "P2" or not self.tiene(r,"P1-retirado")):
                 raise ValueError("Plan o fuente sin vigencia")
             if accion=="presentar" and rol=="Mateo" and not self.tiene(r,"M5"):
-                self.efecto(r,"M5","Mateo presentó P2 para GD-026/P-17 rev.2/Catastro/R-04 v2 §2")
+                self.efecto(r,"M5","Mateo presentó P2 bajo R-04 v2 §2. "+self.solicitud(r,"Catastro"))
                 self.paso(r,"SA","P2 presentado. Pendiente de Jefatura.")
                 return
             if rol!="Jefatura" or not self.tiene(r,"M5"):
                 raise ValueError("Requiere presentación de Mateo y decisión de Jefatura")
             if accion=="aprobar":
-                self.efecto(r,"P2-aprobado","Jefatura autorizó P2 para GD-026/P-17 rev.2/Catastro/R-04 v2 §2")
+                self.efecto(r,"P2-aprobado","Jefatura autorizó P2 bajo R-04 v2 §2. "+self.solicitud(r,"Catastro"))
                 self.paso(r,"S2","P2 aprobado por Jefatura, listo para ejecutar")
             elif accion=="rechazar" and motivo.strip():
                 self.paso(r,"SX","Jefatura rechazó P2: "+motivo.strip())
@@ -187,7 +230,7 @@ class Motor:
                 return
             self.efecto(r,"procesada/"+huella,"C-02")
             campos = doc or {}
-            errores = [f"{k}: se requiere {v}, llegó {campos.get(k)}" for k,v in EXIGIDO.items()
+            errores = [f"{k}: se requiere {v}, llegó {campos.get(k)}" for k,v in self.requerido(r).items()
                        if type(campos.get(k)) is not type(v) or campos.get(k) != v]
             if errores:
                 motivo = ", ".join(errores)

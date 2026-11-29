@@ -24,7 +24,8 @@ def url(path,r,**args):
 
 def accion(r, codigo, texto, campos="", **datos):
     ocultos="".join(f'<input type="hidden" name="{escape(k)}" value="{escape(str(v))}">' for k,v in dict(accion=codigo,**datos).items())
-    return f'<form method="post" action="{url("/",r)}">{ocultos}{campos}<button>{escape(texto)}</button></form>'
+    clase = ' class="accion-tactil"' if codigo == "nueva" or (codigo == "despachar" and datos.get("plan") == "P1") else ""
+    return f'<form{clase} method="post" action="{url("/",r)}">{ocultos}{campos}<button>{escape(texto)}</button></form>'
 
 
 def controles_lector(boton):

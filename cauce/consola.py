@@ -39,8 +39,9 @@ def formulario(accion, titulo, campos=""):
 
 
 class Consola(BaseHTTPRequestHandler):
-    def pagina(self, cuerpo, status=200):
-        datos = ('<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/marca/cauce-favicon-32.png"><title>Cauce · Verificación</title><header><img src="/marca/cauce-mark-white-1024.png" alt="" width="24" style="background:#1E3A5F"> Cauce</header><main>'+cuerpo+'</main></html>').encode()
+    def pagina(self, cuerpo, status=200, laboratorio=False):
+        estilo = '<link rel="stylesheet" href="/tactil.css">' if laboratorio else ""
+        datos = ('<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/marca/cauce-favicon-32.png">'+estilo+'<title>Cauce · Verificación</title><header><img src="/marca/cauce-mark-white-1024.png" alt="" width="24" style="background:#1E3A5F"> Cauce</header><main>'+cuerpo+'</main></html>').encode()
         self.send_response(status)
         self.send_header("Content-Type","text/html; charset=utf-8")
         self.end_headers()
@@ -56,11 +57,11 @@ class Consola(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(contenido)
             return
-        if url.path == "/stitch.css":
+        if url.path in ("/stitch.css", "/tactil.css"):
             self.send_response(200)
             self.send_header("Content-Type","text/css; charset=utf-8")
             self.end_headers()
-            self.wfile.write((BASE/"stitch.css").read_bytes())
+            self.wfile.write((BASE/url.path[1:]).read_bytes())
             return
         if url.path in (*NOMBRES,"/entrevista","/fuentes","/practica","/memoria","/jefatura") and url.path not in ("/laboratorio","/evaluacion"):
             try:
@@ -109,7 +110,7 @@ class Consola(BaseHTTPRequestHandler):
         cuerpo += "<h2>Antecedentes del área</h2>"+self.lista(motor.antecedentes(r))
         cuerpo += "<h2>Mensajes y efectos</h2>"+self.lista(motor.db.execute("select clave,detalle from efectos where corrida=? order by rowid",(r,)))
         cuerpo += f'<a href="/evaluacion?r={r}">Registro receptor</a> · <a href="/elena?r={r}">Vista de Elena</a> · <a href="/">Nueva corrida</a>'
-        self.pagina(cuerpo)
+        self.pagina('<div class="laboratorio">'+cuerpo+'</div>', laboratorio=True)
 
     def lista(self, rows):
         return "<ul>"+"".join("<li>"+escape(" · ".join(map(str,row)))+"</li>" for row in rows)+"</ul>"

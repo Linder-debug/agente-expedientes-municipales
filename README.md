@@ -30,3 +30,25 @@ el servidor pudo haber procesado. Los límites observados en otro proyecto
 cuota, la facturación ni la disponibilidad del modelo de un proyecto.
 
 Pruebas aisladas: `python3 -m unittest test_lector_api`.
+
+### Índice por corrida y consola
+En Escenario, usa **Crear corrida con índice propio**. Introduce una nota y una
+lista JSON de 1 a 50 planos. Por ejemplo, un elemento válido es
+`{"id":"BL-95","predio":"Ladera Norte","custodio":"Archivo","revision":3,"visado":true}`.
+La API interna acepta la misma lista mediante `Motor.nueva(nota, indice=planos)`.
+Un campo vacío en la interfaz conserva el catálogo predeterminado. Cada corrida
+guarda su propia copia en SQLite. Una coincidencia ambigua deja el caso en SX.
+La lectura guiada admite la plantilla «Pendiente incorporar al expediente el
+plano visado BL-95, revisión 3.» (también «sin visar»). La regla inicial v1
+autoriza Archivo. Una custodia inicial incompatible requiere revisión humana.
+
+`python3 -m cauce.consola` escucha por defecto en 127.0.0.1:8040.
+`CAUCE_HOST` y `PORT` configuran la escucha. `CAUCE_ORIGEN_PERMITIDO`
+acepta orígenes exactos separados por comas, con esquema HTTP(S) y puerto
+cuando corresponda, sin rutas ni comodines. Los formularios del navegador se
+comparan contra esa lista y los dos orígenes locales del puerto elegido.
+Las peticiones sin Origin conservan el comportamiento histórico.
+
+Capturas reproducibles desde la raíz con Chrome instalado:
+`python3 -m herramientas.capturar_vistas --chrome chromium`.
+Usa una base temporal, las rutas reales de la consola y un puerto de loopback.

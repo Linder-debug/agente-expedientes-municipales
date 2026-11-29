@@ -52,9 +52,10 @@ def interpretar(modelo, peticion):
     esquema = {"type": "object", "properties": campos, "required": list(campos),
                "additionalProperties": False}
     numeradas = [{"id": i, "texto": s} for i, s in enumerate(clausulas, 1)]
+    contexto = {"clausulas":numeradas,"indice":peticion["planos"]} if "planos" in peticion else numeradas
     salida = modelo.create_chat_completion(
         messages=[{"role": "system", "content": PROMPT},
-                  {"role": "user", "content": json.dumps(numeradas, ensure_ascii=False)}],
+                  {"role": "user", "content": json.dumps(contexto, ensure_ascii=False)}],
         response_format={"type": "json_object", "schema": esquema},
         temperature=0, max_tokens=160)
     opcion = salida["choices"][0]

@@ -135,3 +135,12 @@ img[src="/marca/cauce-mark-white-1024.png"]{background:#1E3A5F;border-radius:4px
   display: block; width: 100%; padding: 8px 12px; border-radius: 7px;
   color: white; background: #001835; text-align: center; text-decoration: none;
 }
+
+.marca-entrevista > div + div { margin-inline-start: 12px; }
+@media (max-width: 680px) {
+  body > div > aside:first-child { padding: 8px 12px; gap: 4px; }
+  body > div > aside:first-child > div:first-child { gap: 4px; }
+  body > div > aside:first-child > div:last-child { display: none; }
+  aside nav[aria-label="Navegación principal"] { flex-direction: row; overflow-x: auto; }
+  aside nav[aria-label="Navegación principal"] a { white-space: nowrap; }
+}

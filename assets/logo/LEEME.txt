@@ -1,0 +1,14 @@
+Logo Cauce - paquete final (variante 2, canal afinado, elegida por Linder 28-nov-2026)
+
+Colores propuestos (no oficiales; afinables):
+- Navy:  #1E3A5F (encabezados, C principal)
+- Turquesa: #149691 (canal de la C)
+- Blanco: #FFFFFF (version sobre navy)
+
+Archivos:
+- cauce-mark-navy-1024.png / cauce-mark-white-1024.png: la C sola, fondo transparente.
+- cauce-lockup-navy.png / cauce-lockup-white.png: C + "Cauce" horizontal, fondo transparente. La fuente del wordmark es Noto Sans Bold (mock); si se quiere otra tipografia se redibuja.
+- cauce-icon-512.png / cauce-icon-180.png: icono de app (cuadrado navy redondeado, C blanca).
+- cauce-favicon-64.png / cauce-favicon-32.png: favicon.
+
+Nota: a 24 px el canal turquesa sobre navy apenas se percibe; en el cuadrado navy de la cabecera la C blanca se sostiene sola.
